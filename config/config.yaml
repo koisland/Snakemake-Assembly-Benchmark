@@ -1,0 +1,33 @@
+output_dir: results
+benchmark_dir: benchmarks
+log_dir: logs
+
+reference:
+  path: test/data/assembly.fasta
+  annot:
+    lcr: test/data/lcr.bed
+
+assemblies:
+  data:
+    ont:
+      path: [test/data/ecoli_ont_subset50x.fastq.gz]
+    hifi:
+      path: [test/data/ecoli_hifi_subset24x.fastq.gz]
+  threads: 4
+  mem: 20GB
+  runs:
+    hifiasm:
+      assembler: hifiasm
+      version: 0.25.0
+    verkko2.2.1:
+      assembler: verkko
+      version: "2.2.1"
+    # verkko2.3:
+    #   assembler: verkko
+    #   version: "2.3"
+    # verkko2.3.1:
+    #   assembler: verkko
+    #   version: "2.3.1"
+    # verkko2.3.2:
+    #   assembler: verkko
+    #   version: "2.3.2"

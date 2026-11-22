@@ -1,0 +1,85 @@
+
+
+include: "rules/common.smk"
+
+
+module DenovoAssembly:
+    snakefile:
+        "rules/Snakemake-Assembly/workflow/Snakefile"
+    config:
+        ASM_DATA_CFG
+
+
+use rule * from DenovoAssembly as denovo_*
+
+
+NF_SAMPLES = [
+    {
+        "name": f"{sm}_{dtype}",
+        "asm_fa": get_assembly(sm, ASM_DATA_CFG),
+        "reads": ASM_DATA_CFG["samples"][sm]["data"][dtype]["path"],
+        # TODO: Just use config for each datatype
+        "preset": dtype if dtype == "hifi" else "ont_r10"
+    }
+    for sm, cfg in ASM_DATA_CFG["samples"].items()
+    for dtype in ["hifi", "ont"]
+]
+
+# NF_SAMPLES.extend(
+#     (
+#         {
+#             "name": "reference",
+#             "asm_fa": get_assembly("reference"),
+#             # All reads the same.
+#             "reads": config["samples"]["CHM13_verkko_2.2.1"]["data"][dtype]["path"],
+#             "preset": dtype,
+#         }
+#         for dtype in ["hifi", "ont"]
+#     )
+# )
+
+# Then run NucFlag on each assembly
+nf_config = {
+    "samples": NF_SAMPLES,
+    "output_dir": join(OUTPUT_DIR, "nucflag"),
+    "output_plots": True,
+    "output_pileup": ["cov", "mismatch", "insertion", "deletion", "softclip"],
+    "output_ideogram": False,
+    "output_breakdown": False,
+    "logs_dir": join(LOG_DIR, "nucflag"),
+    "benchmarks_dir": join(BENCHMARK_DIR, "nucflag"),
+    "threads_aln": 24,
+    "mem_aln": "50G",
+    "processes_nucflag": 24,
+    "threads_nucflag": 12,
+    "mem_nucflag": "50G",
+    # Filter unmapped, non-primary, and supplementary alignments.
+    "samtools_view_flag": 2308,
+}
+
+
+module NucFlagDenovoAsm:
+    snakefile:
+        "rules/Snakemake-NucFlag/workflow/Snakefile"
+    config:
+        nf_config
+
+
+use rule * from NucFlagDenovoAsm as nf_denovo_*
+
+
+# include: "rules/liftover.smk"
+# include: "rules/compare_homopolymers.smk"
+# include: "rules/draw_ng50.smk"
+
+# TODO: Identity relative to reference as bigwig
+# TODO: Errors as bed file lifted
+# TODO: NucFlag Bigwig signals lifted
+
+rule all:
+    input:
+        rules.denovo_all.input,
+        rules.nf_denovo_nucflag.input,
+        # rules.cmp_homopolymers_all.input,
+        # rules.draw_ng50.output,
+        # rules.liftover_all.input,
