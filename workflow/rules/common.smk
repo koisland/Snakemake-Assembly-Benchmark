@@ -1,3 +1,5 @@
+
+import sys
 import glob
 import yaml
 from os.path import join, dirname, splitext
@@ -8,16 +10,45 @@ LOG_DIR = config["log_dir"]
 BENCHMARK_DIR = config["benchmark_dir"]
 
 
-def build_assembly_cfg() -> dict:
-    shared_data = config["assemblies"]["data"]
-    shared_threads = config["assemblies"]["threads"]
-    shared_mem = config["assemblies"]["mem"]
+def build_nucflag_sample_cfg(asm_data_cfg: dict) -> list[dict]:
+    sm_cfg = []
+    override_nf_cfg = config.get("nucflag", {}).get("config", {})
 
+    for sm, cfg in asm_data_cfg["samples"].items():
+        for dtype in ["hifi", "ont"]:
+            try:
+                reads = asm_data_cfg["samples"][sm]["data"][dtype]["path"]
+            except KeyError:
+                print(f"Skipping {sm} and {dtype}...", file=sys.stderr)
+                continue
+            sm_cfg_dtype = {
+                "name": f"{sm}_{dtype}",
+                "asm_fa": get_assembly(sm, asm_data_cfg),
+                "reads": reads,
+            }
+            override_nf_cfg_dtype = override_nf_cfg.get(dtype)
+            if override_nf_cfg_dtype:
+                sm_cfg_dtype["config"] = override_nf_cfg_dtype
+            else:
+                sm_cfg_dtype["preset"] = dtype if dtype == "hifi" else "ont_r10"
+
+            sm_cfg.append(sm_cfg_dtype)
+
+    return sm_cfg
+
+
+def build_assembly_cfg() -> dict:
     new_config = {"samples": {}}
     for name, run in config["assemblies"]["runs"].items():
-        run["data"] = shared_data
-        run["threads"] = shared_threads
-        run["mem"] = shared_mem
+        if not run.get("data"):
+            run["data"] = config["assemblies"]["def_data"]
+
+        if not run.get("threads"):
+            run["threads"] = config["assemblies"]["def_threads"]
+        
+        if not run.get("mem"):
+            run["mem"] = config["assemblies"]["def_mem"]
+
         new_config["samples"][name] = run
 
     return new_config

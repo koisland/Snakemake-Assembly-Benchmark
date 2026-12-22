@@ -8,17 +8,27 @@ reference:
     lcr: test/data/lcr.bed
 
 assemblies:
-  data:
+  # Default data, threads and mem. Can be overriden in runs section.
+  def_data:
     ont:
       path: [test/data/ecoli_ont_subset50x.fastq.gz]
     hifi:
       path: [test/data/ecoli_hifi_subset24x.fastq.gz]
-  threads: 4
-  mem: 20GB
+  def_threads: 4
+  def_mem: 20GB
+
   runs:
     hifiasm:
       assembler: hifiasm
       version: 0.25.0
+    # # Override def
+    # # Doesn't work since not r10 data
+    # hifiasm_ont:
+    #   assembler: hifiasm
+    #   version: 0.25.0
+    #   data:
+    #     ont:
+    #       path: [test/data/ecoli_ont_subset50x.fastq.gz]
     verkko2.2.1:
       assembler: verkko
       version: "2.2.1"
@@ -31,3 +41,7 @@ assemblies:
     # verkko2.3.2:
     #   assembler: verkko
     #   version: "2.3.2"
+
+nucflag:
+  config:
+    ont: config/config_ont.toml

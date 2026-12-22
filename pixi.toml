@@ -12,6 +12,7 @@ longdust = ">=1.4,<2"
 snakemake = "==9.5.0"
 conda = ">=26.7.3,<27"
 samtools = ">=1.25,<2"
+nucflag = ">=1.0.2,<2"
 
 [pypi-dependencies]
 pbzarr = ">=0.7.0, <0.8"

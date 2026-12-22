@@ -13,34 +13,10 @@ module DenovoAssembly:
 use rule * from DenovoAssembly as denovo_*
 
 
-NF_SAMPLES = [
-    {
-        "name": f"{sm}_{dtype}",
-        "asm_fa": get_assembly(sm, ASM_DATA_CFG),
-        "reads": ASM_DATA_CFG["samples"][sm]["data"][dtype]["path"],
-        # TODO: Just use config for each datatype
-        "preset": dtype if dtype == "hifi" else "ont_r10"
-    }
-    for sm, cfg in ASM_DATA_CFG["samples"].items()
-    for dtype in ["hifi", "ont"]
-]
-
-# NF_SAMPLES.extend(
-#     (
-#         {
-#             "name": "reference",
-#             "asm_fa": get_assembly("reference"),
-#             # All reads the same.
-#             "reads": config["samples"]["CHM13_verkko_2.2.1"]["data"][dtype]["path"],
-#             "preset": dtype,
-#         }
-#         for dtype in ["hifi", "ont"]
-#     )
-# )
-
+NF_SM_CFG = build_nucflag_sample_cfg(ASM_DATA_CFG)
 # Then run NucFlag on each assembly
-nf_config = {
-    "samples": NF_SAMPLES,
+NF_ALL_CONFIG = {
+    "samples": NF_SM_CFG,
     "output_dir": join(OUTPUT_DIR, "nucflag"),
     "output_plots": True,
     "output_pileup": ["cov", "mismatch", "insertion", "deletion", "softclip"],
@@ -62,7 +38,7 @@ module NucFlagDenovoAsm:
     snakefile:
         "rules/Snakemake-NucFlag/workflow/Snakefile"
     config:
-        nf_config
+        NF_ALL_CONFIG
 
 
 use rule * from NucFlagDenovoAsm as nf_denovo_*
