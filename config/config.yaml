@@ -18,12 +18,12 @@ assemblies:
   def_mem: 20GB
 
   runs:
-    hifiasm_0.23.0:
-      assembler: hifiasm
-      version: 0.23.0
-    hifiasm_0.24.0:
-      assembler: hifiasm
-      version: 0.24.0
+    # hifiasm_0.23.0:
+    #   assembler: hifiasm
+    #   version: 0.23.0
+    # hifiasm_0.24.0:
+    #   assembler: hifiasm
+    #   version: 0.24.0
     hifiasm_0.25.0:
       assembler: hifiasm
       version: 0.25.0
@@ -36,9 +36,9 @@ assemblies:
     # verkko2.3.1:
     #   assembler: verkko
     #   version: "2.3.1"
-    # verkko2.3.2:
-    #   assembler: verkko
-    #   version: "2.3.2"
+    verkko2.3.2:
+      assembler: verkko
+      version: "2.3.2"
 
 nucflag:
   pileup: ["cov", "mismatch", "insertion", "deletion", "softclip", "mapq"]

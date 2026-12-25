@@ -2,7 +2,12 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - ucsc-liftover
+  - python
+  - polars<2.0.0
   - paf2chain
-  - bigtools
+  - pybigtools
   - samtools
+  - pyliftover
+  - pip
+  - pip:
+    - pbzarr

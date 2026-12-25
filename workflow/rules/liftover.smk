@@ -61,30 +61,31 @@ rule index_ref:
         """
 
 
+# uscs-liftover fails to liftover bedgraph for my test case for some reason despite mapping the majority of the contig.
+# not worth trying to debug at this point
+# need per-base liftover with itv count at any given position so can just use pyliftover even if slower
 rule liftover_pileup:
     input:
         chain=rules.paf2chain.output,
         fai=rules.index_ref.output.ref_fai,
         bw=rules.nf_denovo_merge_pileup.output.bw,
     output:
-        bw=join(LF_OUTPUT_DIR, "final", "{ref}_{sm}_{ptyp}_lo.bw"),
-        unmapped_bg=join(LF_OUTPUT_DIR, "final", "{ref}_{sm}_{ptyp}_lo_unmapped.bg.gz"),
+        bw=join(LF_OUTPUT_DIR, "final", "{ref}_{sm}_{ptyp}.bw"),
     params:
-        bg=join(LF_OUTPUT_DIR, "final", "{ref}_{sm}_{ptyp}.bg"),
-        unmapped_bg=join(LF_OUTPUT_DIR, "final", "{ref}_{sm}_{ptyp}_lo_unmapped.bg"),
-        lo_bg=join(LF_OUTPUT_DIR, "final", "{ref}_{sm}_{ptyp}_lo.bg"),
+        script=workflow.source_path("../scripts/liftover_bw.py"),
+        # Also write liftover itv count at each pos
+        lo_bw=lambda wc: (
+            f"-lo {join(LF_OUTPUT_DIR, "final", f"{wc.ref}_{wc.sm}_{wc.ptyp}_lo.bw")}"
+            if wc.ptyp == "cov"
+            else ""
+        )
     log:
         join(LF_LOG_DIR, "liftover_pileup_{ref}_{sm}_{ptyp}.log")
     conda:
         "../envs/tools.yaml"
     shell:
         """
-        bigwigtobedgraph {input.bw} {params.bg} &> {log}
-        liftOver {params.bg} {input.chain} {params.lo_bg} {params.unmapped_bg} &>> {log}
-        {{ bedgraphtobigwig {params.lo_bg} <(cut -f 1,2 {input.fai}) {output.bw} || true ;}} &>> {log}
-        bgzip {params.unmapped_bg} &>> {log}
-        # rm -f {params.bg} {params.lo_bg} &>> {log}
-        touch {output}
+        python {params.script} -i {input.bw} -c {input.chain} -f {input.fai} -o {output.bw} {params.lo_bw} 2> {log}
         """
 
 
