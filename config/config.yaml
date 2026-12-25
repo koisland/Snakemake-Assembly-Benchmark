@@ -14,7 +14,7 @@ assemblies:
       path: [test/data/ecoli_ont_subset50x.fastq.gz]
     hifi:
       path: [test/data/ecoli_hifi_subset24x.fastq.gz]
-  def_threads: 4
+  def_threads: 1
   def_mem: 20GB
 
   runs:
