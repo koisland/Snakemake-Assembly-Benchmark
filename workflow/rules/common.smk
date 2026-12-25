@@ -55,14 +55,11 @@ def build_assembly_cfg() -> dict:
 
 
 def get_assembly(sm, cfg):
-    if sm == "reference":
-        return cfg["reference"]["path"]
-
     assembler = cfg["samples"][sm]["assembler"]
     if assembler == "verkko":
-        return expand(rules.denovo_verkko_output.output, asm=assembler, sm=sm)[0]
+        return ancient(expand(rules.denovo_verkko_output.output, asm=assembler, sm=sm)[0])
     else:
-        return expand(rules.denovo_hifiasm_output.output, asm=assembler, sm=sm)[0]
+        return ancient(expand(rules.denovo_hifiasm_output.output, asm=assembler, sm=sm)[0])
 
 
 ASM_DATA_CFG = build_assembly_cfg()

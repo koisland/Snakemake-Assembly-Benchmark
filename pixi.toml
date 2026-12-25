@@ -13,6 +13,8 @@ snakemake = "==9.5.0"
 conda = ">=26.7.3,<27"
 samtools = ">=1.25,<2"
 nucflag = ">=1.0.2,<2"
+ucsc-liftover = ">=502,<503"
+bigtools = ">=0.5.8,<0.6"
 
 [pypi-dependencies]
 pbzarr = ">=0.7.0, <0.8"

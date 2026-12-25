@@ -3,7 +3,7 @@ benchmark_dir: benchmarks
 log_dir: logs
 
 reference:
-  path: test/data/assembly.fasta
+  path: test/data/assembly.fasta.gz
   annot:
     lcr: test/data/lcr.bed
 
@@ -18,20 +18,18 @@ assemblies:
   def_mem: 20GB
 
   runs:
-    hifiasm:
+    hifiasm_0.23.0:
+      assembler: hifiasm
+      version: 0.23.0
+    hifiasm_0.24.0:
+      assembler: hifiasm
+      version: 0.24.0
+    hifiasm_0.25.0:
       assembler: hifiasm
       version: 0.25.0
-    # # Override def
-    # # Doesn't work since not r10 data
-    # hifiasm_ont:
-    #   assembler: hifiasm
-    #   version: 0.25.0
-    #   data:
-    #     ont:
-    #       path: [test/data/ecoli_ont_subset50x.fastq.gz]
-    verkko2.2.1:
-      assembler: verkko
-      version: "2.2.1"
+    # verkko2.2.1:
+    #   assembler: verkko
+    #   version: "2.2.1"
     # verkko2.3:
     #   assembler: verkko
     #   version: "2.3"
@@ -43,5 +41,12 @@ assemblies:
     #   version: "2.3.2"
 
 nucflag:
+  pileup: ["cov", "mismatch", "insertion", "deletion", "softclip", "mapq"]
   config:
+    hifi: config/config_hifi.toml
     ont: config/config_ont.toml
+
+liftover:
+  threads: 8
+  mem: 20GB
+  mm2_opts: "-x asm5 --secondary=no -K 8G"

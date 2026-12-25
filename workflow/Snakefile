@@ -14,12 +14,14 @@ use rule * from DenovoAssembly as denovo_*
 
 
 NF_SM_CFG = build_nucflag_sample_cfg(ASM_DATA_CFG)
+NF_SM_ASM = {cfg["name"]: cfg["asm_fa"] for cfg in NF_SM_CFG}
+
 # Then run NucFlag on each assembly
 NF_ALL_CONFIG = {
     "samples": NF_SM_CFG,
     "output_dir": join(OUTPUT_DIR, "nucflag"),
     "output_plots": True,
-    "output_pileup": ["cov", "mismatch", "insertion", "deletion", "softclip"],
+    "output_pileup": config["nucflag"]["pileup"],
     "output_ideogram": False,
     "output_breakdown": False,
     "logs_dir": join(LOG_DIR, "nucflag"),
@@ -44,7 +46,7 @@ module NucFlagDenovoAsm:
 use rule * from NucFlagDenovoAsm as nf_denovo_*
 
 
-# include: "rules/liftover.smk"
+include: "rules/liftover.smk"
 # include: "rules/compare_homopolymers.smk"
 # include: "rules/draw_ng50.smk"
 
@@ -53,9 +55,10 @@ use rule * from NucFlagDenovoAsm as nf_denovo_*
 # TODO: NucFlag Bigwig signals lifted
 
 rule all:
+    default_target: True
     input:
         rules.denovo_all.input,
         rules.nf_denovo_nucflag.input,
+        rules.liftover_all.input,
         # rules.cmp_homopolymers_all.input,
         # rules.draw_ng50.output,
-        # rules.liftover_all.input,

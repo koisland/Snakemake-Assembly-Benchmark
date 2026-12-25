@@ -3,7 +3,7 @@ log_level = "INFO"
 bp_merge = 5000
 bp_wg_window = 10000000
 bp_min_aln_length = 1   # Different that default r9
-ignore_boundaries = false
+ignore_boundaries = true # Different
 
 [cov]
 n_zscores_high = 4.0
